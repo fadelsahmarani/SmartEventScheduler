@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  eventscheduler-db:
+    image: postgres:16
+    container_name: eventscheduler-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: smarteventscheduler
+    ports:
+      - "5433:5432"
+    volumes:
+      - eventscheduler-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  eventscheduler-api:
+    build:
+      context: .
+      dockerfile: src/SmartEventScheduler.WebApi/Dockerfile
+    container_name: eventscheduler-api
+    ports:
+      - "5100:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=eventscheduler-db;Port=5432;Database=smarteventscheduler;Username=postgres;Password=postgres123
+      - Jwt__Secret=${JWT_SECRET:-SmartEventScheduler-Super-Secret-Key-2024-Must-Be-At-Least-32-Characters!}
+      - Jwt__Issuer=SmartEventScheduler
+      - Jwt__Audience=SmartEventScheduler
+      - Jwt__ExpirationInMinutes=1440
+      - Gemini__ApiKey=${GEMINI_API_KEY:-}
+      - Gemini__ChatModel=gemini-2.5-flash
+      - Encryption__Key=${ENCRYPTION_KEY:-SmartEventScheduler-Encryption-Key-2024-AES256!}
+      - MicrosoftGraph__ClientId=${MS_GRAPH_CLIENT_ID:-}
+      - MicrosoftGraph__ClientSecret=${MS_GRAPH_CLIENT_SECRET:-}
+      - MicrosoftGraph__TenantId=${MS_GRAPH_TENANT_ID:-}
+      - GoogleCalendar__ClientId=${GOOGLE_CLIENT_ID:-}
+      - GoogleCalendar__ClientSecret=${GOOGLE_CLIENT_SECRET:-}
+      - Cors__AllowedOrigins__0=http://localhost:4201
+    depends_on:
+      eventscheduler-db:
+        condition: service_healthy
+
+  eventscheduler-client:
+    build:
+      context: ./src/SmartEventScheduler.Client
+      dockerfile: Dockerfile
+    container_name: eventscheduler-client
+    ports:
+      - "4201:80"
+    depends_on:
+      - eventscheduler-api
+
+volumes:
+  eventscheduler-data:
