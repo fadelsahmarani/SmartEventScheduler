@@ -5,8 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EventScheduler.Application\EventScheduler.Application.csproj" />
-    <ProjectReference Include="..\EventScheduler.Infrastructure\EventScheduler.Infrastructure.csproj" />
+    <ProjectReference Include="..\SmartEventScheduler.Application\SmartEventScheduler.Application.csproj" />
+    <ProjectReference Include="..\SmartEventScheduler.Infrastructure\SmartEventScheduler.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.23" />

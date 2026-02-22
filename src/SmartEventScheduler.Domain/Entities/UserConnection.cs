@@ -1,7 +1,7 @@
-using EventScheduler.Domain.Common;
-using EventScheduler.Domain.Enums;
+using SmartEventScheduler.Domain.Common;
+using SmartEventScheduler.Domain.Enums;
 
-namespace EventScheduler.Domain.Entities;
+namespace SmartEventScheduler.Domain.Entities;
 
 public class UserConnection : BaseEntity
 {

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EventScheduler.Domain\EventScheduler.Domain.csproj" />
+    <ProjectReference Include="..\SmartEventScheduler.Domain\SmartEventScheduler.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />

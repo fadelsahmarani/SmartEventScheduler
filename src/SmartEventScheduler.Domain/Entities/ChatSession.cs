@@ -1,6 +1,6 @@
-using EventScheduler.Domain.Common;
+using SmartEventScheduler.Domain.Common;
 
-namespace EventScheduler.Domain.Entities;
+namespace SmartEventScheduler.Domain.Entities;
 
 public class ChatSession : BaseEntity
 {

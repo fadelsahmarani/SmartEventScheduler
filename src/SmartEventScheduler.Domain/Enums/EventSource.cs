@@ -1,4 +1,4 @@
-namespace EventScheduler.Domain.Enums;
+namespace SmartEventScheduler.Domain.Enums;
 
 public enum EventSource
 {

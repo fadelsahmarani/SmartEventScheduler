@@ -1,4 +1,4 @@
-namespace EventScheduler.Domain.Entities;
+namespace SmartEventScheduler.Domain.Entities;
 
 public class UserRole
 {

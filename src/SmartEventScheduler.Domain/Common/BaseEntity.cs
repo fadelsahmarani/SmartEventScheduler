@@ -1,4 +1,4 @@
-namespace EventScheduler.Domain.Common;
+namespace SmartEventScheduler.Domain.Common;
 
 public abstract class BaseEntity
 {
