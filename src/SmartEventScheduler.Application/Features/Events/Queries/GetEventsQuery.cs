@@ -29,10 +29,11 @@ public class GetEventsQueryHandler : IRequestHandler<GetEventsQuery, Result<Page
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
+            var search = request.Search.ToLower();
             query = query.Where(e =>
-                EF.Functions.ILike(e.Title, $"%{request.Search}%") ||
-                (e.Description != null && EF.Functions.ILike(e.Description, $"%{request.Search}%")) ||
-                (e.Location != null && EF.Functions.ILike(e.Location, $"%{request.Search}%")));
+                e.Title.ToLower().Contains(search) ||
+                (e.Description != null && e.Description.ToLower().Contains(search)) ||
+                (e.Location != null && e.Location.ToLower().Contains(search)));
         }
 
         if (request.FromDate.HasValue)
