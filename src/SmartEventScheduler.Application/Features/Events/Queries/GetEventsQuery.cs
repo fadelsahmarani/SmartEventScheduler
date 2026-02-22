@@ -1,0 +1,72 @@
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using SmartEventScheduler.Application.Common;
+using SmartEventScheduler.Application.Features.Events.DTOs;
+using SmartEventScheduler.Application.Interfaces;
+
+namespace SmartEventScheduler.Application.Features.Events.Queries;
+
+public record GetEventsQuery(
+    int Page = 1,
+    int PageSize = 10,
+    string? Search = null,
+    DateTime? FromDate = null,
+    DateTime? ToDate = null
+) : IRequest<Result<PagedResult<EventListItemDto>>>;
+
+public class GetEventsQueryHandler : IRequestHandler<GetEventsQuery, Result<PagedResult<EventListItemDto>>>
+{
+    private readonly ISmartEventSchedulerDbContext _context;
+
+    public GetEventsQueryHandler(ISmartEventSchedulerDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Result<PagedResult<EventListItemDto>>> Handle(GetEventsQuery request, CancellationToken cancellationToken)
+    {
+        var query = _context.Events.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            query = query.Where(e =>
+                EF.Functions.ILike(e.Title, $"%{request.Search}%") ||
+                (e.Description != null && EF.Functions.ILike(e.Description, $"%{request.Search}%")) ||
+                (e.Location != null && EF.Functions.ILike(e.Location, $"%{request.Search}%")));
+        }
+
+        if (request.FromDate.HasValue)
+            query = query.Where(e => e.StartDateTime >= request.FromDate.Value);
+
+        if (request.ToDate.HasValue)
+            query = query.Where(e => e.EndDateTime <= request.ToDate.Value);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(e => e.StartDateTime)
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(e => new EventListItemDto
+            {
+                Id = e.Id,
+                Title = e.Title,
+                Location = e.Location,
+                StartDateTime = e.StartDateTime,
+                EndDateTime = e.EndDateTime,
+                Source = e.Source,
+                MeetingLink = e.MeetingLink,
+                CreatedByName = e.CreatedByUser.FullName,
+                InvitationCount = e.Invitations.Count
+            })
+            .ToListAsync(cancellationToken);
+
+        return Result<PagedResult<EventListItemDto>>.Success(new PagedResult<EventListItemDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = request.Page,
+            PageSize = request.PageSize
+        });
+    }
+}
