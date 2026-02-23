@@ -165,3 +165,15 @@ Background job dashboard (development only):
 ```
 http://localhost:5100/hangfire
 ```
+
+## Future Work
+
+- **Multi-Language Support (i18n)** — Add internationalization with Angular's i18n or ngx-translate to support Arabic, French, and other languages with RTL layout support
+- **Configurable AI Provider** — Allow users to choose their preferred LLM (Gemini, OpenAI, Claude, Ollama) through a settings page, with a provider-agnostic AI service layer
+- **Universal Calendar Sync** — Extend sync beyond Google and Teams to support Apple Calendar (CalDAV), Outlook.com, Yahoo Calendar, and any CalDAV/iCal-compatible service
+- **Built-in Video/Voice Meetings** — Integrate WebRTC-based video and voice calling directly within the app, removing the dependency on external meeting providers
+- **Mobile App** — Build a companion mobile app using Ionic or .NET MAUI for on-the-go scheduling with push notifications
+- **Recurring Events** — Support for daily, weekly, monthly, and custom recurrence patterns
+- **Email Notifications** — Send email reminders and invitation notifications via SMTP or SendGrid
+- **Calendar Sharing** — Allow users to share their calendar with others via public/private links
+- **Analytics Dashboard** — Provide insights on meeting patterns, busiest days, and time allocation
