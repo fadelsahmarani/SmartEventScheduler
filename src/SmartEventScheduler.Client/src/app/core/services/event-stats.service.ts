@@ -1,13 +1,16 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { EventService } from './event.service';
+import { InvitationService } from './invitation.service';
 
 @Injectable({ providedIn: 'root' })
 export class EventStatsService {
   private readonly eventService = inject(EventService);
+  private readonly invitationService = inject(InvitationService);
 
   readonly totalCount = signal(0);
   readonly upcomingCount = signal(0);
   readonly thisWeekCount = signal(0);
+  readonly pendingInvitationsCount = signal(0);
 
   load() {
     this.eventService.getEvents(1, 1).subscribe({
@@ -17,6 +20,13 @@ export class EventStatsService {
 
     this.eventService.getUpcomingEvents(100).subscribe({
       next: (events) => this.upcomingCount.set(events.length),
+      error: () => {}
+    });
+
+    this.invitationService.getMyInvitations().subscribe({
+      next: (invitations) => this.pendingInvitationsCount.set(
+        invitations.filter(i => i.rsvpStatus === 'Upcoming').length
+      ),
       error: () => {}
     });
 

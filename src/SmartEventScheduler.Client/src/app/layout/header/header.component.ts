@@ -44,9 +44,9 @@ import { EventStatsService } from '../../core/services/event-stats.service';
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
-            @if (stats.totalCount() > 0) {
-              <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-scheduler-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                {{ stats.totalCount() > 99 ? '99+' : stats.totalCount() }}
+            @if (stats.pendingInvitationsCount() > 0) {
+              <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                {{ stats.pendingInvitationsCount() > 99 ? '99+' : stats.pendingInvitationsCount() }}
               </span>
             }
           </button>
@@ -56,6 +56,20 @@ import { EventStatsService } from '../../core/services/event-stats.service';
                 <p class="text-xs font-semibold">Notifications</p>
               </div>
               <div class="divide-y divide-gray-100">
+                @if (stats.pendingInvitationsCount() > 0) {
+                  <a routerLink="/admin/invitations" (click)="showStats = false"
+                    class="flex items-start gap-3 px-3.5 py-3 hover:bg-red-50 transition-colors cursor-pointer">
+                    <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                      </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm text-gray-800">You have <span class="font-bold text-red-500">{{ stats.pendingInvitationsCount() }}</span> pending invitation{{ stats.pendingInvitationsCount() > 1 ? 's' : '' }}</p>
+                      <p class="text-[11px] text-gray-400 mt-0.5">Respond now</p>
+                    </div>
+                  </a>
+                }
                 <a routerLink="/admin/events" (click)="showStats = false"
                   class="flex items-start gap-3 px-3.5 py-3 hover:bg-gray-50 transition-colors cursor-pointer">
                   <div class="w-8 h-8 rounded-full bg-scheduler-50 flex items-center justify-center flex-shrink-0 mt-0.5">

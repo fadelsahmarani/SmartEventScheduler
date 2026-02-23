@@ -11,19 +11,27 @@ public record GetEventByIdQuery(int Id) : IRequest<Result<EventDetailDto>>;
 public class GetEventByIdQueryHandler : IRequestHandler<GetEventByIdQuery, Result<EventDetailDto>>
 {
     private readonly ISmartEventSchedulerDbContext _context;
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetEventByIdQueryHandler(ISmartEventSchedulerDbContext context)
+    public GetEventByIdQueryHandler(ISmartEventSchedulerDbContext context, ICurrentUserService currentUserService)
     {
         _context = context;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<EventDetailDto>> Handle(GetEventByIdQuery request, CancellationToken cancellationToken)
     {
+        var userId = _currentUserService.UserId;
+        if (userId == null)
+            return Result<EventDetailDto>.Failure("Not authenticated", 401);
+
         var evt = await _context.Events
             .Include(e => e.CreatedByUser)
             .Include(e => e.Invitations)
             .ThenInclude(i => i.User)
-            .FirstOrDefaultAsync(e => e.Id == request.Id, cancellationToken);
+            .FirstOrDefaultAsync(e => e.Id == request.Id &&
+                (e.CreatedByUserId == userId.Value ||
+                 e.Invitations.Any(i => i.UserId == userId.Value)), cancellationToken);
 
         if (evt == null)
             return Result<EventDetailDto>.Failure("Event not found", 404);

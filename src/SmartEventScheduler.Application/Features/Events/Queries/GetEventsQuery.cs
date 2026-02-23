@@ -17,15 +17,23 @@ public record GetEventsQuery(
 public class GetEventsQueryHandler : IRequestHandler<GetEventsQuery, Result<PagedResult<EventListItemDto>>>
 {
     private readonly ISmartEventSchedulerDbContext _context;
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetEventsQueryHandler(ISmartEventSchedulerDbContext context)
+    public GetEventsQueryHandler(ISmartEventSchedulerDbContext context, ICurrentUserService currentUserService)
     {
         _context = context;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<PagedResult<EventListItemDto>>> Handle(GetEventsQuery request, CancellationToken cancellationToken)
     {
-        var query = _context.Events.AsQueryable();
+        var userId = _currentUserService.UserId;
+        if (userId == null)
+            return Result<PagedResult<EventListItemDto>>.Failure("Not authenticated", 401);
+
+        var query = _context.Events
+            .Where(e => e.CreatedByUserId == userId.Value ||
+                        e.Invitations.Any(i => i.UserId == userId.Value));
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

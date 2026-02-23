@@ -37,8 +37,10 @@ public class OAuthController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GoogleCallback([FromQuery] string code, [FromQuery] string? error)
     {
+        var frontendUrl = _configuration["Cors:AllowedOrigins:0"] ?? "http://localhost:4200";
+
         if (!string.IsNullOrEmpty(error))
-            return Redirect("/admin/sync?error=" + Uri.EscapeDataString(error));
+            return Redirect($"{frontendUrl}/admin/sync?error=" + Uri.EscapeDataString(error));
 
         var clientId = _configuration["GoogleCalendar:ClientId"];
         var clientSecret = _configuration["GoogleCalendar:ClientSecret"];
@@ -57,7 +59,7 @@ public class OAuthController : ControllerBase
 
         var json = await tokenResponse.Content.ReadAsStringAsync();
         if (!tokenResponse.IsSuccessStatusCode)
-            return Redirect("/admin/sync?error=token_exchange_failed");
+            return Redirect($"{frontendUrl}/admin/sync?error=token_exchange_failed");
 
         using var doc = JsonDocument.Parse(json);
         var accessToken = doc.RootElement.GetProperty("access_token").GetString();
@@ -66,6 +68,6 @@ public class OAuthController : ControllerBase
 
         // Redirect to frontend with tokens as fragment (not query params for security)
         var fragment = $"access_token={accessToken}&refresh_token={refreshToken ?? ""}&expires_in={expiresIn}&provider=Google";
-        return Redirect($"/admin/sync?oauth_success=true#{fragment}");
+        return Redirect($"{frontendUrl}/admin/sync?oauth_success=true#{fragment}");
     }
 }

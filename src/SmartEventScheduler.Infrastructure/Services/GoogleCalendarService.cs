@@ -26,15 +26,19 @@ public class GoogleCalendarService : IGoogleCalendarService
         var endDate = now.AddMonths(3);
         var url = $"https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin={now:yyyy-MM-ddTHH:mm:ssZ}&timeMax={endDate:yyyy-MM-ddTHH:mm:ssZ}&orderBy=startTime&singleEvents=true&maxResults=100";
 
+        _logger.LogInformation("Google Calendar pull URL: {Url}", url);
+
         var response = await client.GetAsync(url, ct);
+        var json = await response.Content.ReadAsStringAsync(ct);
+
         if (!response.IsSuccessStatusCode)
         {
-            var error = await response.Content.ReadAsStringAsync(ct);
-            _logger.LogError("Google Calendar pull events failed: {StatusCode} {Error}", response.StatusCode, error);
+            _logger.LogError("Google Calendar pull events failed: {StatusCode} {Error}", response.StatusCode, json);
             return [];
         }
 
-        var json = await response.Content.ReadAsStringAsync(ct);
+        _logger.LogInformation("Google Calendar raw response: {Json}", json);
+
         using var doc = JsonDocument.Parse(json);
         var events = new List<ExternalEventDto>();
 
@@ -53,8 +57,8 @@ public class GoogleCalendarService : IGoogleCalendarService
                     ExternalId = item.GetProperty("id").GetString()!,
                     Title = item.TryGetProperty("summary", out var sum) ? sum.GetString() ?? "Untitled" : "Untitled",
                     Description = item.TryGetProperty("description", out var desc) ? desc.GetString() : null,
-                    StartDateTime = DateTime.Parse(startStr!),
-                    EndDateTime = DateTime.Parse(endStr!),
+                    StartDateTime = DateTimeOffset.Parse(startStr!).DateTime,
+                    EndDateTime = DateTimeOffset.Parse(endStr!).DateTime,
                     Location = item.TryGetProperty("location", out var loc) ? loc.GetString() : null,
                     MeetingLink = item.TryGetProperty("hangoutLink", out var hl) ? hl.GetString() : null
                 });

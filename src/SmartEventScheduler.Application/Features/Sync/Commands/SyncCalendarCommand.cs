@@ -16,6 +16,7 @@ public class SyncCalendarCommandHandler : IRequestHandler<SyncCalendarCommand, R
     private readonly IEncryptionService _encryptionService;
     private readonly IMicrosoftGraphService _microsoftGraphService;
     private readonly IGoogleCalendarService _googleCalendarService;
+    private readonly ITokenRefreshService _tokenRefreshService;
 
     public SyncCalendarCommandHandler(
         ISmartEventSchedulerDbContext context,
@@ -23,7 +24,8 @@ public class SyncCalendarCommandHandler : IRequestHandler<SyncCalendarCommand, R
         ISyncService syncService,
         IEncryptionService encryptionService,
         IMicrosoftGraphService microsoftGraphService,
-        IGoogleCalendarService googleCalendarService)
+        IGoogleCalendarService googleCalendarService,
+        ITokenRefreshService tokenRefreshService)
     {
         _context = context;
         _currentUserService = currentUserService;
@@ -31,6 +33,7 @@ public class SyncCalendarCommandHandler : IRequestHandler<SyncCalendarCommand, R
         _encryptionService = encryptionService;
         _microsoftGraphService = microsoftGraphService;
         _googleCalendarService = googleCalendarService;
+        _tokenRefreshService = tokenRefreshService;
     }
 
     public async Task<Result<int>> Handle(SyncCalendarCommand request, CancellationToken cancellationToken)
@@ -44,6 +47,20 @@ public class SyncCalendarCommandHandler : IRequestHandler<SyncCalendarCommand, R
 
         if (connection == null)
             return Result<int>.Failure($"No {request.Provider} connection found. Please connect first.", 400);
+
+        // Refresh token if expired or about to expire
+        if (connection.TokenExpiry.HasValue && connection.TokenExpiry.Value <= DateTime.UtcNow.AddMinutes(5)
+            && connection.RefreshToken != null)
+        {
+            var refreshToken = _encryptionService.Decrypt(connection.RefreshToken);
+            var refreshResult = await _tokenRefreshService.RefreshGoogleTokenAsync(refreshToken, cancellationToken);
+            if (refreshResult != null)
+            {
+                connection.AccessToken = _encryptionService.Encrypt(refreshResult.AccessToken);
+                connection.TokenExpiry = DateTime.UtcNow.AddSeconds(refreshResult.ExpiresIn);
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+        }
 
         var accessToken = _encryptionService.Decrypt(connection.AccessToken);
 

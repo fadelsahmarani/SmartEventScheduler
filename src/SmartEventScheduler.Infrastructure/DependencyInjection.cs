@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IMicrosoftGraphService, MicrosoftGraphService>();
         services.AddScoped<IGoogleCalendarService, GoogleCalendarService>();
         services.AddScoped<ISyncService, SyncService>();
+        services.AddScoped<ITokenRefreshService, GoogleTokenRefreshService>();
 
         // Background jobs
         services.AddScoped<SyncJob>();
