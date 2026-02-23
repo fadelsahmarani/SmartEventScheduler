@@ -27,7 +27,8 @@ export const routes: Routes = [
       },
       {
         path: 'events',
-        loadComponent: () => import('./features/events/event-list/event-list.component').then(m => m.EventListComponent)
+        loadComponent: () => import('./features/events/event-list/event-list.component').then(m => m.EventListComponent),
+        pathMatch: 'full'
       },
       {
         path: 'events/add',
@@ -42,19 +43,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/events/event-form/event-form.component').then(m => m.EventFormComponent)
       },
       {
+        path: 'invitations',
+        loadComponent: () => import('./features/invitations/my-invitations.component').then(m => m.MyInvitationsComponent)
+      },
+      {
         path: 'sync',
         loadComponent: () => import('./features/sync/sync.component').then(m => m.SyncComponent)
       }
     ]
   },
-  {
-    path: '',
-    loadComponent: () => import('./layout/public-layout/public-layout.component').then(m => m.PublicLayoutComponent),
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
-      }
-    ]
-  }
+  { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
+  { path: '**', redirectTo: 'auth/login' }
 ];

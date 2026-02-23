@@ -8,8 +8,8 @@
   --scheduler-600: #2563eb;
   --scheduler-700: #1d4ed8;
   --scheduler-900: #1e3a8a;
-  --warm-bg: #faf8f5;
-  --warm-card: #fffef9;
+  --warm-bg: #f8fafc;
+  --warm-card: #ffffff;
   --sidebar-bg: #0f172a;
   --sidebar-hover: #1e293b;
   --sidebar-active: #334155;
@@ -29,27 +29,27 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply bg-scheduler-600 text-white px-4 py-2 rounded-lg font-medium
+    @apply bg-scheduler-600 text-white px-4 py-2 rounded-lg text-sm font-semibold
            hover:bg-scheduler-700 transition-colors duration-200
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply bg-white text-scheduler-600 border border-scheduler-200 px-4 py-2 rounded-lg font-medium
+    @apply bg-white text-scheduler-600 border border-scheduler-200 px-4 py-2 rounded-lg text-sm font-semibold
            hover:bg-scheduler-50 transition-colors duration-200;
   }
 
   .btn-danger {
-    @apply bg-red-600 text-white px-4 py-2 rounded-lg font-medium
+    @apply bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold
            hover:bg-red-700 transition-colors duration-200;
   }
 
   .card {
-    @apply bg-white rounded-xl shadow-card p-6 hover:shadow-card-hover transition-shadow duration-200;
+    @apply bg-white rounded-xl border border-gray-200 shadow-sm p-6;
   }
 
   .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg
+    @apply w-full px-3 py-2 h-10 text-sm border border-gray-300 rounded-lg
            focus:outline-none focus:ring-2 focus:ring-scheduler-500 focus:border-transparent
            transition-all duration-200;
   }
@@ -84,6 +84,10 @@ body {
 
   .badge-upcoming {
     @apply badge bg-gray-100 text-gray-800;
+  }
+
+  .spinner {
+    @apply w-5 h-5 border-2 border-gray-200 border-t-scheduler-600 rounded-full animate-spin;
   }
 }
 
@@ -124,12 +128,14 @@ body {
 /* FullCalendar customization */
 .fc {
   .fc-toolbar-title {
-    font-size: 1.25rem !important;
+    font-size: 1.1rem !important;
     font-weight: 600;
   }
   .fc-button-primary {
     background-color: var(--scheduler-600) !important;
     border-color: var(--scheduler-600) !important;
+    font-size: 0.8rem !important;
+    padding: 0.25rem 0.75rem !important;
     &:hover {
       background-color: var(--scheduler-700) !important;
     }

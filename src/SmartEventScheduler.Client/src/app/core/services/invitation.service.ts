@@ -3,41 +3,32 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export type InvitationStatus = 'pending' | 'accepted' | 'declined';
+export type RSVPStatus = 'Upcoming' | 'Attending' | 'Maybe' | 'Declined';
 
-export interface Invitation {
-  id: string;
-  eventId: string;
+export interface MyInvitation {
+  id: number;
+  eventId: number;
   eventTitle: string;
   eventStartDateTime: string;
   eventEndDateTime: string;
   eventLocation?: string;
-  organizerId: string;
-  organizerName: string;
-  inviteeId: string;
-  inviteeName: string;
-  status: InvitationStatus;
+  meetingLink?: string;
+  invitedByName: string;
+  rsvpStatus: RSVPStatus;
+  invitedAt: string;
   respondedAt?: string;
-  createdAt: string;
 }
 
-export interface InvitationResponse {
-  id: string;
-  status: InvitationStatus;
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class InvitationService {
-  private readonly _http = inject(HttpClient);
-  private readonly _apiUrl = `${environment.apiUrl}/invitations`;
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/invitations`;
 
-  getMyInvitations(): Observable<Invitation[]> {
-    return this._http.get<Invitation[]>(this._apiUrl);
+  getMyInvitations(): Observable<MyInvitation[]> {
+    return this.http.get<MyInvitation[]>(this.apiUrl);
   }
 
-  respondToInvitation(id: string, status: InvitationStatus): Observable<InvitationResponse> {
-    return this._http.put<InvitationResponse>(`${this._apiUrl}/${id}/respond`, { status });
+  respondToInvitation(id: number, status: RSVPStatus): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/rsvp`, { status });
   }
 }

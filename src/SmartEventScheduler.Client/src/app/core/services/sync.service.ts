@@ -40,4 +40,8 @@ export class SyncService {
   getConnectionStatus(): Observable<ConnectionStatus[]> {
     return this.http.get<ConnectionStatus[]>(`${this.apiUrl}/status`);
   }
+
+  getGoogleAuthUrl(): Observable<{ url: string }> {
+    return this.http.get<{ url: string }>(`${environment.apiUrl}/oauth/google/url`);
+  }
 }

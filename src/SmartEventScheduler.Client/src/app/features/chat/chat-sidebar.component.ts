@@ -17,31 +17,31 @@ interface ChatMessage {
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="w-80 bg-white border-l border-gray-200 flex flex-col h-full">
+    <div class="w-72 bg-white border-l border-gray-100 flex flex-col h-full">
       <!-- Header -->
-      <div class="px-4 py-3 border-b border-gray-200 bg-scheduler-900 text-white">
+      <div class="px-3 py-2 border-b border-gray-100 bg-scheduler-900 text-white">
         <div class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
           </svg>
-          <span class="font-semibold text-sm">Chronos AI Assistant</span>
+          <span class="font-semibold text-xs">Chronos AI Assistant</span>
         </div>
-        <p class="text-xs text-scheduler-200 mt-1">Ask me about your schedule</p>
+        <p class="text-[10px] text-scheduler-300 mt-0.5">Ask me about your schedule</p>
       </div>
 
       <!-- Messages -->
-      <div #messagesContainer class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div #messagesContainer class="flex-1 overflow-y-auto p-3 space-y-2">
         @if (messages().length === 0) {
-          <div class="text-center text-gray-400 text-sm mt-8">
-            <p class="font-medium">Hi! I'm Chronos</p>
-            <p class="mt-1">Ask me to find events, check your schedule, or create new events.</p>
+          <div class="text-center text-gray-400 text-xs mt-8">
+            <p class="font-medium text-sm">Hi! I'm Chronos</p>
+            <p class="mt-1 leading-relaxed">Ask me to find events, check your schedule, or create new events.</p>
           </div>
         }
         @for (msg of messages(); track msg.id || $index) {
           <div [class]="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
             <div [class]="msg.role === 'user'
-              ? 'bg-scheduler-600 text-white rounded-2xl rounded-br-md px-3 py-2 max-w-[85%] text-sm'
-              : 'bg-gray-100 text-gray-800 rounded-2xl rounded-bl-md px-3 py-2 max-w-[85%] text-sm chat-markdown'">
+              ? 'bg-scheduler-600 text-white rounded-2xl rounded-br-sm px-3 py-1.5 max-w-[85%] text-xs shadow-sm'
+              : 'bg-gray-100 text-gray-800 rounded-2xl rounded-bl-sm px-3 py-1.5 max-w-[85%] text-xs shadow-sm chat-markdown'">
               @if (msg.role === 'assistant' && msg.html) {
                 <div [innerHTML]="msg.html"></div>
               } @else {
@@ -52,11 +52,11 @@ interface ChatMessage {
         }
         @if (loading()) {
           <div class="flex justify-start">
-            <div class="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-2">
+            <div class="bg-gray-100 rounded-2xl rounded-bl-sm px-3 py-2 shadow-sm">
               <div class="flex gap-1">
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
-                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
               </div>
             </div>
           </div>
@@ -64,19 +64,19 @@ interface ChatMessage {
       </div>
 
       <!-- Input -->
-      <div class="p-3 border-t border-gray-200">
-        <div class="flex gap-2">
+      <div class="p-2 border-t border-gray-100">
+        <div class="flex gap-1.5">
           <input
             [(ngModel)]="userInput"
             (keydown.enter)="sendMessage()"
             [disabled]="loading()"
             placeholder="Ask Chronos..."
-            class="input-field text-sm flex-1" />
+            class="input-field !h-8 text-xs flex-1" />
           <button
             (click)="sendMessage()"
             [disabled]="loading() || !userInput.trim()"
-            class="btn-primary px-3 py-2 text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="btn-primary !px-2 !py-1.5 text-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
             </svg>
           </button>

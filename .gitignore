@@ -50,6 +50,7 @@ Thumbs.db
 .env
 *.local
 appsettings.Development.json
+appsettings.json
 
 # Docker
 docker-compose.override.yml

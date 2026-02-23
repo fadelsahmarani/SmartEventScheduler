@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { SyncService } from '../../core/services/sync.service';
 import { NotificationService } from '../../core/services/notification.service';
 
@@ -15,11 +16,13 @@ interface ConnectionStatus {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900 mb-6">Calendar Sync</h1>
-      <p class="text-gray-600 mb-8">Connect your external calendars to sync events and meeting links.</p>
+    <div class="flex flex-col gap-5">
+      <div>
+        <h1 class="text-xl font-bold text-gray-900">Calendar Sync</h1>
+        <p class="mt-0.5 text-sm text-gray-500">Connect your external calendars to sync events and meeting links.</p>
+      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Google Calendar Card -->
         <div class="card">
           <div class="flex items-center gap-3 mb-4">
@@ -50,7 +53,9 @@ interface ConnectionStatus {
               </button>
               <button (click)="disconnect('Google')" class="btn-danger text-sm">Disconnect</button>
             } @else {
-              <button (click)="connect('Google')" class="btn-primary text-sm">Connect</button>
+              <button (click)="connect('Google')" [disabled]="connecting()" class="btn-primary text-sm">
+                {{ connecting() ? 'Connecting...' : 'Connect' }}
+              </button>
             }
           </div>
         </div>
@@ -96,9 +101,11 @@ interface ConnectionStatus {
 export class SyncComponent implements OnInit {
   private syncService = inject(SyncService);
   private notificationService = inject(NotificationService);
+  private route = inject(ActivatedRoute);
 
   statuses = signal<ConnectionStatus[]>([]);
   syncing = signal(false);
+  connecting = signal(false);
 
   googleStatus = () => this.statuses().find(s => s.provider === 'Google');
   teamsStatus = () => this.statuses().find(s => s.provider === 'Teams');
@@ -107,6 +114,7 @@ export class SyncComponent implements OnInit {
 
   ngOnInit() {
     this.loadStatus();
+    this.handleOAuthCallback();
   }
 
   loadStatus() {
@@ -116,9 +124,55 @@ export class SyncComponent implements OnInit {
     });
   }
 
+  private handleOAuthCallback() {
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('oauth_success') === 'true') {
+      // Read tokens from URL fragment
+      const fragment = window.location.hash.substring(1);
+      const fragParams = new URLSearchParams(fragment);
+      const accessToken = fragParams.get('access_token');
+      const refreshToken = fragParams.get('refresh_token') || undefined;
+      const expiresIn = fragParams.get('expires_in');
+      const provider = fragParams.get('provider') || 'Google';
+
+      if (accessToken) {
+        const tokenExpiry = expiresIn
+          ? new Date(Date.now() + parseInt(expiresIn) * 1000).toISOString()
+          : undefined;
+
+        this.syncService.connect(provider, accessToken, refreshToken, tokenExpiry).subscribe({
+          next: () => {
+            this.notificationService.success(`${provider} connected successfully`);
+            this.loadStatus();
+            // Clean URL
+            window.history.replaceState({}, '', '/admin/sync');
+          },
+          error: () => this.notificationService.error(`Failed to save ${provider} connection`)
+        });
+      }
+    }
+
+    if (params.get('error')) {
+      this.notificationService.error('OAuth failed: ' + params.get('error'));
+      window.history.replaceState({}, '', '/admin/sync');
+    }
+  }
+
   connect(provider: string) {
-    // In a real app, this would open an OAuth popup/redirect
-    this.notificationService.warning(`${provider} OAuth integration requires client credentials. Configure them in appsettings.json.`);
+    if (provider === 'Google') {
+      this.connecting.set(true);
+      this.syncService.getGoogleAuthUrl().subscribe({
+        next: (res) => {
+          window.location.href = res.url;
+        },
+        error: () => {
+          this.connecting.set(false);
+          this.notificationService.error('Failed to start Google OAuth. Check server configuration.');
+        }
+      });
+    } else {
+      this.notificationService.warning('Microsoft Teams OAuth requires Azure AD configuration.');
+    }
   }
 
   disconnect(provider: string) {
