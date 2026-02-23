@@ -78,8 +78,8 @@ public class GoogleCalendarService : IGoogleCalendarService
             summary = request.Title,
             description = request.Description ?? "",
             location = request.Location ?? "",
-            start = new { dateTime = request.StartDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"), timeZone = "UTC" },
-            end = new { dateTime = request.EndDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ"), timeZone = "UTC" },
+            start = new { dateTime = new DateTimeOffset(request.StartDateTime, TimeZoneInfo.Local.GetUtcOffset(request.StartDateTime)).ToString("yyyy-MM-ddTHH:mm:sszzz") },
+            end = new { dateTime = new DateTimeOffset(request.EndDateTime, TimeZoneInfo.Local.GetUtcOffset(request.EndDateTime)).ToString("yyyy-MM-ddTHH:mm:sszzz") },
             conferenceData = new
             {
                 createRequest = new

@@ -71,8 +71,10 @@ public class SendMessageCommandHandler : IRequestHandler<SendMessageCommand, Res
             })
             .ToListAsync(cancellationToken);
 
+        var prompt = $"{SystemPrompt}\n\nCurrent date and time: {DateTime.Now:dddd, MMMM d, yyyy h:mm tt}";
+
         var aiResponse = await _geminiService.ChatWithToolsAsync(
-            SystemPrompt,
+            prompt,
             history,
             request.Message,
             _chatToolExecutor.GetToolDeclarations(),

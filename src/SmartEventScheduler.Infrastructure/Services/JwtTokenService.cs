@@ -27,7 +27,7 @@ public class JwtTokenService : IJwtTokenService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
             new(ClaimTypes.Email, user.Email),
-            new("FullName", user.FullName)
+            new("name", user.FullName)
         };
 
         foreach (var role in roles)

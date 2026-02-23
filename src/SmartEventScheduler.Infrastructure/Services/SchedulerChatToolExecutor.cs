@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SmartEventScheduler.Application.Interfaces;
+using SmartEventScheduler.Domain.Entities;
 using SmartEventScheduler.Domain.Enums;
 
 namespace SmartEventScheduler.Infrastructure.Services;
@@ -13,6 +14,7 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
     private readonly IMicrosoftGraphService _microsoftGraphService;
     private readonly IGoogleCalendarService _googleCalendarService;
     private readonly IEncryptionService _encryptionService;
+    private readonly ITokenRefreshService _tokenRefreshService;
     private readonly ILogger<SchedulerChatToolExecutor> _logger;
 
     public SchedulerChatToolExecutor(
@@ -21,6 +23,7 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
         IMicrosoftGraphService microsoftGraphService,
         IGoogleCalendarService googleCalendarService,
         IEncryptionService encryptionService,
+        ITokenRefreshService tokenRefreshService,
         ILogger<SchedulerChatToolExecutor> logger)
     {
         _context = context;
@@ -28,6 +31,7 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
         _microsoftGraphService = microsoftGraphService;
         _googleCalendarService = googleCalendarService;
         _encryptionService = encryptionService;
+        _tokenRefreshService = tokenRefreshService;
         _logger = logger;
     }
 
@@ -200,8 +204,8 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create Teams meeting");
-                return new { error = "Failed to create Teams meeting. Creating as local event instead." };
+                _logger.LogError(ex, "Failed to create Teams meeting, falling back to local event");
+                source = EventSource.Local;
             }
         }
         else if (providerStr == "Google")
@@ -214,6 +218,20 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
 
                 if (connection != null)
                 {
+                    // Refresh token if needed
+                    if (connection.TokenExpiry.HasValue && connection.TokenExpiry.Value <= DateTime.UtcNow.AddMinutes(5)
+                        && connection.RefreshToken != null)
+                    {
+                        var refreshToken = _encryptionService.Decrypt(connection.RefreshToken);
+                        var refreshResult = await _tokenRefreshService.RefreshGoogleTokenAsync(refreshToken, ct);
+                        if (refreshResult != null)
+                        {
+                            connection.AccessToken = _encryptionService.Encrypt(refreshResult.AccessToken);
+                            connection.TokenExpiry = DateTime.UtcNow.AddSeconds(refreshResult.ExpiresIn);
+                            await _context.SaveChangesAsync(ct);
+                        }
+                    }
+
                     var accessToken = _encryptionService.Decrypt(connection.AccessToken);
                     var result = await _googleCalendarService.CreateEventWithMeetAsync(accessToken,
                         new CreateExternalEventRequest
@@ -234,8 +252,8 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create Google Calendar event");
-                return new { error = "Failed to create Google Calendar event. Creating as local event instead." };
+                _logger.LogError(ex, "Failed to create Google Calendar event, falling back to local event");
+                source = EventSource.Local;
             }
         }
 
@@ -252,12 +270,15 @@ public class SchedulerChatToolExecutor : IChatToolExecutor
             CreatedByUserId = userId.Value
         };
 
+        var fellBackToLocal = providerStr != "Local" && source == EventSource.Local;
+
         _context.Events.Add(evt);
         await _context.SaveChangesAsync(ct);
 
         return new
         {
             success = true,
+            warning = fellBackToLocal ? $"Failed to create on {providerStr}. Event was saved locally only, NOT on {providerStr}." : (string?)null,
             @event = new
             {
                 id = evt.Id,
