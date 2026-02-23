@@ -38,7 +38,8 @@ services:
       - MicrosoftGraph__TenantId=${MS_GRAPH_TENANT_ID:-}
       - GoogleCalendar__ClientId=${GOOGLE_CLIENT_ID:-}
       - GoogleCalendar__ClientSecret=${GOOGLE_CLIENT_SECRET:-}
-      - Cors__AllowedOrigins__0=http://localhost:4201
+      - Cors__AllowedOrigins__0=${CORS_ORIGIN:-https://demotests.space}
+      - Cors__AllowedOrigins__1=http://localhost:4201
     depends_on:
       eventscheduler-db:
         condition: service_healthy
