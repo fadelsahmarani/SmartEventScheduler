@@ -24,7 +24,7 @@ interface ConnectionStatus {
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Google Calendar Card -->
-        <div class="card">
+        <div class="card md:col-span-2">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
               <svg class="w-6 h-6 text-red-600" viewBox="0 0 24 24" fill="currentColor">
@@ -60,40 +60,7 @@ interface ConnectionStatus {
           </div>
         </div>
 
-        <!-- Microsoft Teams Card -->
-        <div class="card">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-              <svg class="w-6 h-6 text-purple-600" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19.5 3h-3V1.5h-1.5V3h-6V1.5H7.5V3h-3C3.675 3 3 3.675 3 4.5v15c0 .825.675 1.5 1.5 1.5h15c.825 0 1.5-.675 1.5-1.5v-15c0-.825-.675-1.5-1.5-1.5zm0 16.5h-15V8.25h15v11.25z"/>
-              </svg>
-            </div>
-            <div>
-              <h3 class="font-semibold text-gray-900">Microsoft Teams</h3>
-              <p class="text-sm text-gray-500">Sync events and Teams meeting links</p>
-            </div>
-          </div>
-          <div class="mb-4">
-            @if (teamsConnected()) {
-              <span class="badge-attending">Connected</span>
-              @if (teamsStatus()?.connectedAt) {
-                <span class="text-xs text-gray-400 ml-2">since {{ teamsStatus()?.connectedAt | date:'short' }}</span>
-              }
-            } @else {
-              <span class="badge-declined">Disconnected</span>
-            }
-          </div>
-          <div class="flex gap-2">
-            @if (teamsConnected()) {
-              <button (click)="syncNow('Teams')" [disabled]="syncing()" class="btn-primary text-sm">
-                {{ syncing() ? 'Syncing...' : 'Sync Now' }}
-              </button>
-              <button (click)="disconnect('Teams')" class="btn-danger text-sm">Disconnect</button>
-            } @else {
-              <button (click)="connect('Teams')" class="btn-primary text-sm">Connect</button>
-            }
-          </div>
-        </div>
+        <!-- Microsoft Teams Card (hidden - requires Microsoft 365 business license) -->
       </div>
     </div>
   `
@@ -159,20 +126,20 @@ export class SyncComponent implements OnInit {
   }
 
   connect(provider: string) {
-    if (provider === 'Google') {
-      this.connecting.set(true);
-      this.syncService.getGoogleAuthUrl().subscribe({
-        next: (res) => {
-          window.location.href = res.url;
-        },
-        error: () => {
-          this.connecting.set(false);
-          this.notificationService.error('Failed to start Google OAuth. Check server configuration.');
-        }
-      });
-    } else {
-      this.notificationService.warning('Microsoft Teams OAuth requires Azure AD configuration.');
-    }
+    this.connecting.set(true);
+    const authUrl$ = provider === 'Google'
+      ? this.syncService.getGoogleAuthUrl()
+      : this.syncService.getTeamsAuthUrl();
+
+    authUrl$.subscribe({
+      next: (res) => {
+        window.location.href = res.url;
+      },
+      error: () => {
+        this.connecting.set(false);
+        this.notificationService.error(`Failed to start ${provider} OAuth. Check server configuration.`);
+      }
+    });
   }
 
   disconnect(provider: string) {

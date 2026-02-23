@@ -12,8 +12,8 @@ public class UserConnectionConfiguration : IEntityTypeConfiguration<UserConnecti
 
         builder.HasIndex(c => new { c.UserId, c.Provider }).IsUnique();
 
-        builder.Property(c => c.AccessToken).IsRequired().HasMaxLength(2000);
-        builder.Property(c => c.RefreshToken).HasMaxLength(2000);
+        builder.Property(c => c.AccessToken).IsRequired().HasColumnType("text");
+        builder.Property(c => c.RefreshToken).HasColumnType("text");
 
         builder.HasOne(c => c.User)
             .WithMany(u => u.Connections)

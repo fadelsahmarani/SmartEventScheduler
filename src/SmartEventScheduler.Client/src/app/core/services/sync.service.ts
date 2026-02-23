@@ -44,4 +44,8 @@ export class SyncService {
   getGoogleAuthUrl(): Observable<{ url: string }> {
     return this.http.get<{ url: string }>(`${environment.apiUrl}/oauth/google/url`);
   }
+
+  getTeamsAuthUrl(): Observable<{ url: string }> {
+    return this.http.get<{ url: string }>(`${environment.apiUrl}/oauth/teams/url`);
+  }
 }
